@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailCraft — Email Template Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f4f1eb;
+  --bg2:      #ede9e0;
+  --bg3:      #e5e0d4;
+  --surface:  #faf8f4;
+  --surface2: #fff;
+  --border:   #d9d3c4;
+  --border2:  #c8c0ae;
+  --ink:      #1a1814;
+  --ink2:     #5a5548;
+  --ink3:     #9a9288;
+  --accent:   #c8401a;
+  --accent2:  #e04e24;
+  --accent-l: #fdf0ec;
+  --teal:     #1a7a6e;
+  --teal-l:   #e8f4f2;
+  --gold:     #b8860b;
+  --gold-l:   #fdf8e8;
+  --serif:    'Instrument Serif', serif;
+  --sans:     'Manrope', sans-serif;
+  --radius:   10px;
+  --radius-sm: 6px;
+  --shadow:   0 2px 12px rgba(26,24,20,0.08);
+  --shadow-lg: 0 8px 40px rgba(26,24,20,0.14);
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* ── TOPBAR ── */
+#topbar {
+  height: 54px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo em { color: var(--accent); font-style: italic; }
+.logo-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; }
+
+.top-sep { width: 1px; height: 24px; background: var(--border); }
+
+.tab-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+.tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab-btn:not(.active):hover { background: var(--bg2); color: var(--ink); }
+
+.top-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.btn {
+  padding: 7px 16px;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.2px;
+}
+.btn-ghost { background: none; color: var(--ink2); }
+.btn-ghost:hover { background: var(--bg2); color: var(--ink); border-color: var(--border2); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-teal:hover { background: #156058; }
+
+/* ── LAYOUT ── */
+#app { flex: 1; display: flex; overflow: hidden; }
+
+/* ── LEFT: BLOCKS PALETTE ── */
+#palette {
+  width: 230px;
+  min-width: 230px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#palette-inner { overflow-y: auto; flex: 1; padding: 16px 12px; }
+#palette-inner::-webkit-scrollbar { width: 4px; }
+#palette-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.palette-section { margin-bottom: 20px; }
+.palette-title {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.block-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: grab;
+  margin-bottom: 6px;
+  transition: all 0.15s;
+  user-select: none;
+  position: relative;
+}
+.block-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(200,64,26,0.1);
+  transform: translateY(-1px);
+}
+.block-card:active { cursor: grabbing; transform: translateY(0); }
+.block-card.dragging { opacity: 0.4; }
+
+.block-icon {
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.block-info .b-name { font-weight: 700; font-size: 12px; color: var(--ink); }
+.block-info .b-desc { font-size: 10px; color: var(--ink3); margin-top: 1px; }
+
+.drag-hint {
+  font-size: 9px;
+  color: var(--ink3);
+  text-align: center;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+/* ── MIDDLE: CANVAS ── */
+#canvas-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg2);
+  overflow: hidden;
+}
+
+#canvas-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+#canvas-header-left { display: flex; align-items: center; gap: 10px; }
+.canvas-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+#block-count {
+  font-size: 10px;
+  background: var(--accent-l);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+#canvas-scroll { flex: 1; overflow-y: auto; padding: 24px; }
+#canvas-scroll::-webkit-scrollbar { width: 6px; }
+#canvas-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+#drop-zone {
+  max-width: 600px;
+  margin: 0 auto;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: var(--radius);
+  overflow: visible;
+  transition: all 0.2s;
+}
+
+#drop-zone.drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+/* DROP INDICATOR */
+.drop-indicator {
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin: 2px 0;
+  display: none;
+  transition: all 0.1s;
+}
+.drop-indicator.visible { display: block; }
+
+/* PLACED BLOCK */
+.placed-block {
+  position: relative;
+  background: var(--surface2);
+  border: 1.5px solid transparent;
+  border-radius: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.placed-block:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+.placed-block:last-child  { border-radius: 0 0 var(--radius) var(--radius); }
+.placed-block:only-child  { border-radius: var(--radius); }
+
+.placed-block:hover { border-color: var(--accent); z-index: 2; box-shadow: 0 0 0 4px rgba(200,64,26,0.08); }
+.placed-block.selected { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(200,64,26,0.14); z-index: 3; }
+
+/* Block controls */
+.block-controls {
+  position: absolute;
+  top: -1px; right: -1px;
+  display: none;
+  gap: 2px;
+  background: var(--accent);
+  border-radius: 0 var(--radius-sm) 0 var(--radius-sm);
+  padding: 3px;
+  z-index: 10;
+}
+.placed-block:hover .block-controls,
+.placed-block.selected .block-controls { display: flex; }
+
+.ctrl-btn {
+  width: 22px; height: 22px;
+  border-radius: 3px;
+  border: none;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.12s;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,0.35); }
+.ctrl-btn.del:hover { background: rgba(220,50,20,0.8); }
+
+.drag-handle {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 20px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab;
+  color: var(--border2);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.placed-block:hover .drag-handle { opacity: 1; }
+.placed-block.selected .drag-handle { opacity: 1; }
+
+/* EMPTY STATE */
+#empty-canvas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ink3);
+  text-align: center;
+  padding: 40px;
+  min-height: 340px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  max-width: 600px;
+  margin: 0 auto;
+  background: rgba(255,255,255,0.4);
+  transition: all 0.2s;
+}
+#empty-canvas.drag-over { border-color: var(--accent); background: var(--accent-l); }
+#empty-canvas .empty-icon { font-size: 44px; }
+#empty-canvas h3 { font-family: var(--serif); font-size: 22px; color: var(--ink2); font-weight: 400; }
+#empty-canvas p { font-size: 12px; line-height: 1.6; max-width: 240px; }
+
+/* ── RIGHT: EDITOR ── */
+#editor-panel {
+  width: 260px;
+  min-width: 260px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#editor-inner { overflow-y: auto; flex: 1; padding: 16px 14px; }
+#editor-inner::-webkit-scrollbar { width: 4px; }
+#editor-inner::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.editor-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-empty {
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+  padding: 40px 16px;
+  line-height: 1.8;
+}
+
+.field-group { margin-bottom: 14px; }
+.field-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 5px;
+  display: block;
+}
+
+input[type=text], input[type=color], input[type=url], textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+}
+input[type=text]:focus, input[type=url]:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+
+input[type=color] {
+  padding: 3px 5px;
+  height: 32px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.color-row { display: flex; gap: 6px; align-items: center; }
+.color-row input[type=text] { flex: 1; }
+.color-row input[type=color] { width: 36px; flex-shrink: 0; }
+
+.range-row { display: flex; gap: 8px; align-items: center; }
+.range-row input[type=range] { flex: 1; }
+.range-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 28px;
+  text-align: right;
+}
+
+input[type=range] {
+  accent-color: var(--accent);
+  padding: 0;
+  height: 4px;
+  cursor: pointer;
+}
+
+/* ── PREVIEW PANEL ── */
+#preview-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+#preview-panel.active { display: flex; }
+
+#preview-frame-wrap {
+  flex: 1;
+  overflow: auto;
+  background: var(--bg2);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+}
+
+#preview-frame {
+  width: 600px;
+  border: none;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius);
+  min-height: 400px;
+}
+
+/* ── CODE PANEL ── */
+#code-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+#code-panel.active { display: flex; }
+
+#code-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+#code-output {
+  flex: 1;
+  overflow: auto;
+  background: #1a1814;
+  color: #e8e0d0;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 20px 24px;
+  white-space: pre;
+  tab-size: 2;
+}
+#code-output::-webkit-scrollbar { width: 6px; height: 6px; }
+#code-output::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+/* TOAST */
+#toast {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+  display: flex; align-items: center; gap: 8px;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── BLOCK RENDERERS (in canvas) ── */
+.r-header {
+  padding: 32px 40px;
+  text-align: center;
+}
+.r-header h1 {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  margin-bottom: 6px;
+}
+.r-header p { font-size: 14px; opacity: 0.75; }
+
+.r-text { padding: 24px 40px; }
+.r-text p { font-size: 14px; line-height: 1.8; color: #333; }
+
+.r-image {
+  padding: 0 40px 24px;
+  text-align: center;
+}
+.r-image img {
+  width: 100%; max-width: 520px;
+  border-radius: 8px;
+  display: block;
+  margin: 0 auto;
+  object-fit: cover;
+}
+.r-image .img-placeholder {
+  width: 100%; height: 200px;
+  background: #f0ece4;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: #999; font-size: 13px; flex-direction: column; gap: 8px;
+}
+
+.r-cta { padding: 28px 40px; text-align: center; }
+.r-cta a {
+  display: inline-block;
+  padding: 14px 36px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: opacity 0.15s;
+}
+
+.r-divider { padding: 8px 40px; }
+.r-divider hr { border: none; border-top: 1px solid #e0dbd0; }
+
+.r-spacer { }
+
+.r-columns {
+  padding: 24px 40px;
+  display: grid;
+  gap: 20px;
+}
+.r-columns .col { }
+.r-columns .col h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin-bottom: 8px; }
+.r-columns .col p  { font-size: 13px; line-height: 1.7; color: #555; }
+
+.r-footer {
+  padding: 24px 40px;
+  text-align: center;
+  font-size: 12px;
+}
+.r-footer p { margin-bottom: 4px; }
+
+.r-social { padding: 16px 40px; text-align: center; }
+.r-social .soc-link {
+  display: inline-block;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  line-height: 36px;
+  margin: 0 4px;
+  font-size: 14px;
+  text-decoration: none;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-dot"></div>
+    Mail<em>Craft</em>
+  </div>
+  <div class="top-sep"></div>
+  <button class="tab-btn active" id="tab-builder" onclick="switchTab('builder')">✦ Builder</button>
+  <button class="tab-btn" id="tab-preview" onclick="switchTab('preview')">👁 Preview</button>
+  <button class="tab-btn" id="tab-code" onclick="switchTab('code')">‹/› HTML</button>
+  <div class="top-actions">
+    <button class="btn btn-ghost" onclick="clearCanvas()">🗑 Clear</button>
+    <button class="btn btn-ghost" onclick="loadSample()">📄 Load Sample</button>
+    <button class="btn btn-teal" onclick="copyHtml()">📋 Copy HTML</button>
+    <button class="btn btn-primary" onclick="downloadHtml()">⬇ Download</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- PALETTE -->
+  <div id="palette">
+    <div id="palette-inner">
+      <div class="palette-section">
+        <div class="palette-title">Structure</div>
+        <div class="block-card" draggable="true" data-type="header" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#fdf0ec">📌</div>
+          <div class="block-info"><div class="b-name">Header</div><div class="b-desc">Logo + headline</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="footer" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#e8f4f2">📎</div>
+          <div class="block-info"><div class="b-name">Footer</div><div class="b-desc">Links + copyright</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="divider" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#f4f1eb">➖</div>
+          <div class="block-info"><div class="b-name">Divider</div><div class="b-desc">Horizontal rule</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="spacer" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#f4f1eb">↕️</div>
+          <div class="block-info"><div class="b-name">Spacer</div><div class="b-desc">Empty space</div></div>
+        </div>
+      </div>
+
+      <div class="palette-section">
+        <div class="palette-title">Content</div>
+        <div class="block-card" draggable="true" data-type="text" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#fdf8e8">📝</div>
+          <div class="block-info"><div class="b-name">Text Block</div><div class="b-desc">Paragraph content</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="image" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#e8f4f2">🖼</div>
+          <div class="block-info"><div class="b-name">Image</div><div class="b-desc">Full-width image</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="columns" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#fdf0ec">▦</div>
+          <div class="block-info"><div class="b-name">2 Columns</div><div class="b-desc">Side-by-side content</div></div>
+        </div>
+      </div>
+
+      <div class="palette-section">
+        <div class="palette-title">Actions</div>
+        <div class="block-card" draggable="true" data-type="cta" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#fdf0ec">🔲</div>
+          <div class="block-info"><div class="b-name">CTA Button</div><div class="b-desc">Call-to-action link</div></div>
+        </div>
+        <div class="block-card" draggable="true" data-type="social" ondragstart="paletteDragStart(event)">
+          <div class="block-icon" style="background:#e8f4f2">🔗</div>
+          <div class="block-info"><div class="b-name">Social Links</div><div class="b-desc">Icon row</div></div>
+        </div>
+      </div>
+
+      <div class="drag-hint">Drag blocks onto the canvas →<br>or click to add at bottom</div>
+    </div>
+  </div>
+
+  <!-- BUILDER VIEW -->
+  <div id="builder-view" style="display:flex;flex:1;overflow:hidden">
+
+    <!-- CANVAS -->
+    <div id="canvas-wrap">
+      <div id="canvas-header">
+        <div id="canvas-header-left">
+          <span class="canvas-label">Canvas</span>
+          <span id="block-count">0 blocks</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost" onclick="moveSelected(-1)" title="Move up">↑</button>
+          <button class="btn btn-ghost" onclick="moveSelected(1)" title="Move down">↓</button>
+        </div>
+      </div>
+      <div id="canvas-scroll">
+        <div id="empty-canvas"
+          ondragover="emptyDragOver(event)"
+          ondragleave="emptyDragLeave(event)"
+          ondrop="emptyDrop(event)">
+          <div class="empty-icon">✦</div>
+          <h3>Start building</h3>
+          <p>Drag a block from the left panel and drop it here</p>
+        </div>
+        <div id="drop-zone"
+          ondragover="zoneDragOver(event)"
+          ondragleave="zoneDragLeave(event)"
+          ondrop="zoneDrop(event)"
+          style="display:none">
+        </div>
+      </div>
+    </div>
+
+    <!-- EDITOR PANEL -->
+    <div id="editor-panel">
+      <div id="editor-inner">
+        <div id="editor-empty" class="editor-empty">
+          ← Select a block<br>to edit its properties
+        </div>
+        <div id="editor-fields" style="display:none"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PREVIEW VIEW -->
+  <div id="preview-panel">
+    <div id="preview-frame-wrap">
+      <iframe id="preview-frame" scrolling="no"></iframe>
+    </div>
+  </div>
+
+  <!-- CODE VIEW -->
+  <div id="code-panel">
+    <div id="code-header">
+      <span style="font-size:12px;font-weight:700;color:var(--ink)">Generated HTML</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="copyHtml()">📋 Copy</button>
+        <button class="btn btn-primary" onclick="downloadHtml()">⬇ Download</button>
+      </div>
+    </div>
+    <pre id="code-output"><!-- Your HTML will appear here --></pre>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div id="toast">✅ <span id="toast-msg">Done</span></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let blocks = [];        // array of block data objects
+let selectedId = null;  // currently selected block id
+let dragSrcType = null; // type being dragged from palette
+let dragSrcId   = null; // id of block being reordered
+let dragOverIdx = null; // drop index indicator
+let idCounter   = 0;
+let currentTab  = 'builder';
+
+// Block defaults
+const DEFAULTS = {
+  header: {
+    bgColor: '#1a1814', textColor: '#f4f1eb',
+    brandName: 'Your Brand',
+    headline: 'Welcome to our newsletter',
+    subline: 'The latest updates, just for you.',
+  },
+  text: {
+    bgColor: '#ffffff', textColor: '#333333',
+    content: 'Write your email body here. This is a paragraph of text that goes in your email. You can edit it in the properties panel on the right.',
+    fontSize: 15,
+    align: 'left',
+  },
+  image: {
+    bgColor: '#ffffff',
+    src: '',
+    alt: 'Email image',
+    height: 220,
+  },
+  cta: {
+    bgColor: '#ffffff',
+    btnText: 'Get Started Now',
+    btnUrl: 'https://example.com',
+    btnBg: '#c8401a',
+    btnColor: '#ffffff',
+    btnRadius: 6,
+  },
+  divider: {
+    bgColor: '#ffffff',
+    lineColor: '#e0dbd0',
+    thickness: 1,
+    margin: 8,
+  },
+  spacer: {
+    bgColor: '#ffffff',
+    height: 32,
+  },
+  columns: {
+    bgColor: '#ffffff', textColor: '#333333',
+    col1Title: 'Feature One', col1Text: 'Describe your first feature or highlight here.',
+    col2Title: 'Feature Two', col2Text: 'Describe your second feature or highlight here.',
+    accentColor: '#c8401a',
+  },
+  footer: {
+    bgColor: '#1a1814', textColor: '#9a9288',
+    companyName: 'Your Company',
+    address: '123 Street, City, Country',
+    unsubUrl: '#',
+    privacyUrl: '#',
+  },
+  social: {
+    bgColor: '#ffffff',
+    links: [
+      { label: 'TW', url: 'https://twitter.com', color: '#1da1f2' },
+      { label: 'LI', url: 'https://linkedin.com', color: '#0077b5' },
+      { label: 'IG', url: 'https://instagram.com', color: '#e1306c' },
+    ],
+  },
+};
+
+function makeId() { return 'b' + (++idCounter); }
+
+function addBlock(type, insertIdx = null) {
+  const block = { id: makeId(), type, data: JSON.parse(JSON.stringify(DEFAULTS[type])) };
+  if (insertIdx !== null && insertIdx >= 0 && insertIdx <= blocks.length) {
+    blocks.splice(insertIdx, 0, block);
+  } else {
+    blocks.push(block);
+  }
+  selectedId = block.id;
+  render();
+  renderEditor();
+  return block;
+}
+
+function removeBlock(id) {
+  blocks = blocks.filter(b => b.id !== id);
+  if (selectedId === id) { selectedId = null; renderEditor(); }
+  render();
+}
+
+function selectBlock(id) {
+  selectedId = id;
+  document.querySelectorAll('.placed-block').forEach(el => el.classList.remove('selected'));
+  const el = document.getElementById('pb-' + id);
+  if (el) el.classList.add('selected');
+  renderEditor();
+}
+
+function moveSelected(dir) {
+  if (!selectedId) return;
+  const idx = blocks.findIndex(b => b.id === selectedId);
+  if (idx < 0) return;
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= blocks.length) return;
+  [blocks[idx], blocks[newIdx]] = [blocks[newIdx], blocks[idx]];
+  render();
+}
+
+// ══════════════════════════════════════════
+//  RENDER CANVAS
+// ══════════════════════════════════════════
+function render() {
+  const empty = document.getElementById('empty-canvas');
+  const zone  = document.getElementById('drop-zone');
+  const countEl = document.getElementById('block-count');
+
+  countEl.textContent = blocks.length + ' block' + (blocks.length !== 1 ? 's' : '');
+
+  if (!blocks.length) {
+    empty.style.display = 'flex';
+    zone.style.display  = 'none';
+    zone.innerHTML = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+  zone.style.display  = 'flex';
+  zone.innerHTML = '';
+
+  blocks.forEach((block, idx) => {
+    // Drop indicator before each block
+    const di = document.createElement('div');
+    di.className = 'drop-indicator';
+    di.dataset.idx = idx;
+    zone.appendChild(di);
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'placed-block' + (block.id === selectedId ? ' selected' : '');
+    wrapper.id = 'pb-' + block.id;
+    wrapper.onclick = (e) => { e.stopPropagation(); selectBlock(block.id); };
+    wrapper.draggable = true;
+    wrapper.ondragstart = (e) => blockDragStart(e, block.id);
+
+    // Controls
+    wrapper.innerHTML = `
+      <div class="drag-handle" title="Drag to reorder">⠿</div>
+      <div class="block-controls">
+        <button class="ctrl-btn" onclick="event.stopPropagation();moveBlockTo('${block.id}',-1)" title="Move up">↑</button>
+        <button class="ctrl-btn" onclick="event.stopPropagation();moveBlockTo('${block.id}',1)" title="Move down">↓</button>
+        <button class="ctrl-btn del" onclick="event.stopPropagation();removeBlock('${block.id}')" title="Delete">✕</button>
+      </div>
+      <div class="block-inner">${renderBlockHtml(block)}</div>
+    `;
+
+    zone.appendChild(wrapper);
+  });
+
+  // Final drop indicator
+  const diLast = document.createElement('div');
+  diLast.className = 'drop-indicator';
+  diLast.dataset.idx = blocks.length;
+  zone.appendChild(diLast);
+}
+
+function moveBlockTo(id, dir) {
+  const idx = blocks.findIndex(b => b.id === id);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= blocks.length) return;
+  [blocks[idx], blocks[newIdx]] = [blocks[newIdx], blocks[idx]];
+  selectedId = id;
+  render();
+}
+
+// ══════════════════════════════════════════
+//  BLOCK HTML RENDERERS
+// ══════════════════════════════════════════
+function renderBlockHtml(block) {
+  const d = block.data;
+  switch (block.type) {
+    case 'header':
+      return `<div class="r-header" style="background:${d.bgColor};color:${d.textColor}">
+        <h1 style="color:${d.textColor}">${esc(d.brandName)}</h1>
+        <p style="color:${d.textColor}">${esc(d.headline)}</p>
+        <p style="color:${d.textColor};font-size:12px;opacity:0.6">${esc(d.subline)}</p>
+      </div>`;
+
+    case 'text':
+      return `<div class="r-text" style="background:${d.bgColor}">
+        <p style="color:${d.textColor};font-size:${d.fontSize}px;text-align:${d.align}">${esc(d.content).replace(/\n/g,'<br>')}</p>
+      </div>`;
+
+    case 'image':
+      return `<div class="r-image" style="background:${d.bgColor}">
+        ${d.src
+          ? `<img src="${d.src}" alt="${esc(d.alt)}" style="height:${d.height}px">`
+          : `<div class="img-placeholder" style="height:${d.height}px"><span style="font-size:32px">🖼</span><span>Add an image URL in the editor</span></div>`}
+      </div>`;
+
+    case 'cta':
+      return `<div class="r-cta" style="background:${d.bgColor}">
+        <a href="${d.btnUrl}" style="background:${d.btnBg};color:${d.btnColor};border-radius:${d.btnRadius}px">${esc(d.btnText)}</a>
+      </div>`;
+
+    case 'divider':
+      return `<div class="r-divider" style="background:${d.bgColor};padding:${d.margin}px 40px">
+        <hr style="border-top:${d.thickness}px solid ${d.lineColor}">
+      </div>`;
+
+    case 'spacer':
+      return `<div class="r-spacer" style="background:${d.bgColor};height:${d.height}px"></div>`;
+
+    case 'columns':
+      return `<div class="r-columns" style="background:${d.bgColor};grid-template-columns:1fr 1fr">
+        <div class="col">
+          <h3 style="color:${d.accentColor}">${esc(d.col1Title)}</h3>
+          <p style="color:${d.textColor}">${esc(d.col1Text)}</p>
+        </div>
+        <div class="col">
+          <h3 style="color:${d.accentColor}">${esc(d.col2Title)}</h3>
+          <p style="color:${d.textColor}">${esc(d.col2Text)}</p>
+        </div>
+      </div>`;
+
+    case 'footer':
+      return `<div class="r-footer" style="background:${d.bgColor};color:${d.textColor}">
+        <p style="font-weight:700;color:${d.textColor}">${esc(d.companyName)}</p>
+        <p style="color:${d.textColor}">${esc(d.address)}</p>
+        <p style="margin-top:8px">
+          <a href="${d.unsubUrl}" style="color:${d.textColor};opacity:0.6">Unsubscribe</a> &nbsp;·&nbsp;
+          <a href="${d.privacyUrl}" style="color:${d.textColor};opacity:0.6">Privacy Policy</a>
+        </p>
+      </div>`;
+
+    case 'social':
+      return `<div class="r-social" style="background:${d.bgColor}">
+        ${d.links.map(l => `<a href="${l.url}" class="soc-link" style="background:${l.color};color:#fff">${esc(l.label)}</a>`).join('')}
+      </div>`;
+
+    default: return '<div style="padding:20px;color:#999">Unknown block</div>';
+  }
+}
+
+// ══════════════════════════════════════════
+//  EDITOR PANEL
+// ══════════════════════════════════════════
+function renderEditor() {
+  const emptyEl  = document.getElementById('editor-empty');
+  const fieldsEl = document.getElementById('editor-fields');
+
+  if (!selectedId) {
+    emptyEl.style.display = 'block';
+    fieldsEl.style.display = 'none';
+    return;
+  }
+
+  const block = blocks.find(b => b.id === selectedId);
+  if (!block) return;
+
+  emptyEl.style.display  = 'none';
+  fieldsEl.style.display = 'block';
+
+  const d = block.data;
+  const icons = {header:'📌',text:'📝',image:'🖼',cta:'🔲',divider:'➖',spacer:'↕️',columns:'▦',footer:'📎',social:'🔗'};
+
+  let html = `<div class="editor-title">${icons[block.type]||'◻'} ${capitalize(block.type)}</div>`;
+
+  const field = (label, input) =>
+    `<div class="field-group"><label class="field-label">${label}</label>${input}</div>`;
+
+  const txt = (key, placeholder='', area=false) => area
+    ? `<textarea onchange="updateData('${key}',this.value)" oninput="liveUpdate('${key}',this.value)">${esc(d[key]||'')}</textarea>`
+    : `<input type="text" value="${esc(d[key]||'')}" placeholder="${placeholder}" onchange="updateData('${key}',this.value)" oninput="liveUpdate('${key}',this.value)">`;
+
+  const url = (key, placeholder='') =>
+    `<input type="url" value="${esc(d[key]||'')}" placeholder="${placeholder}" onchange="updateData('${key}',this.value)">`;
+
+  const col = (key) =>
+    `<div class="color-row">
+      <input type="text" value="${d[key]||'#ffffff'}" onchange="updateData('${key}',this.value);this.nextElementSibling.value=this.value" oninput="liveUpdate('${key}',this.value)">
+      <input type="color" value="${d[key]||'#ffffff'}" oninput="updateData('${key}',this.value);this.previousElementSibling.value=this.value">
+    </div>`;
+
+  const range = (key, min, max, unit='px') =>
+    `<div class="range-row">
+      <input type="range" min="${min}" max="${max}" value="${d[key]||min}" step="1"
+        oninput="updateData('${key}',+this.value);this.nextElementSibling.textContent=this.value+'${unit}'">
+      <span class="range-val">${d[key]||min}${unit}</span>
+    </div>`;
+
+  const sel = (key, options) =>
+    `<select onchange="updateData('${key}',this.value)">
+      ${options.map(o => `<option value="${o.v}" ${d[key]===o.v?'selected':''}>${o.l}</option>`).join('')}
+    </select>`;
+
+  switch (block.type) {
+    case 'header':
+      html += field('Background', col('bgColor'));
+      html += field('Text Color', col('textColor'));
+      html += field('Brand Name', txt('brandName'));
+      html += field('Headline', txt('headline'));
+      html += field('Subline', txt('subline'));
+      break;
+
+    case 'text':
+      html += field('Background', col('bgColor'));
+      html += field('Text Color', col('textColor'));
+      html += field('Content', txt('content', '', true));
+      html += field('Font Size', range('fontSize', 11, 24));
+      html += field('Alignment', sel('align', [{v:'left',l:'Left'},{v:'center',l:'Center'},{v:'right',l:'Right'}]));
+      break;
+
+    case 'image':
+      html += field('Background', col('bgColor'));
+      html += field('Image URL', url('src', 'https://...'));
+      html += field('Alt Text', txt('alt'));
+      html += field('Height', range('height', 80, 480));
+      break;
+
+    case 'cta':
+      html += field('Background', col('bgColor'));
+      html += field('Button Text', txt('btnText'));
+      html += field('Button URL', url('btnUrl', 'https://...'));
+      html += field('Button Color', col('btnBg'));
+      html += field('Text Color', col('btnColor'));
+      html += field('Border Radius', range('btnRadius', 0, 30));
+      break;
+
+    case 'divider':
+      html += field('Background', col('bgColor'));
+      html += field('Line Color', col('lineColor'));
+      html += field('Thickness', range('thickness', 1, 6));
+      html += field('Margin', range('margin', 0, 40));
+      break;
+
+    case 'spacer':
+      html += field('Background', col('bgColor'));
+      html += field('Height', range('height', 8, 120));
+      break;
+
+    case 'columns':
+      html += field('Background', col('bgColor'));
+      html += field('Text Color', col('textColor'));
+      html += field('Accent Color', col('accentColor'));
+      html += field('Left Title', txt('col1Title'));
+      html += field('Left Text', txt('col1Text', '', true));
+      html += field('Right Title', txt('col2Title'));
+      html += field('Right Text', txt('col2Text', '', true));
+      break;
+
+    case 'footer':
+      html += field('Background', col('bgColor'));
+      html += field('Text Color', col('textColor'));
+      html += field('Company Name', txt('companyName'));
+      html += field('Address', txt('address'));
+      html += field('Unsubscribe URL', url('unsubUrl'));
+      html += field('Privacy URL', url('privacyUrl'));
+      break;
+
+    case 'social':
+      html += field('Background', col('bgColor'));
+      html += `<div class="field-group">
+        <label class="field-label">Social Links</label>
+        ${d.links.map((l, i) => `
+          <div style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+            <input type="text" value="${esc(l.label)}" style="width:40px;flex-shrink:0" placeholder="LBL"
+              onchange="updateSocial(${i},'label',this.value)">
+            <input type="url" value="${esc(l.url)}" placeholder="https://..."
+              onchange="updateSocial(${i},'url',this.value)">
+            <input type="color" value="${l.color}" style="width:32px;padding:2px 3px;height:28px"
+              oninput="updateSocial(${i},'color',this.value)">
+          </div>
+        `).join('')}
+      </div>`;
+      break;
+  }
+
+  fieldsEl.innerHTML = html;
+}
+
+function updateData(key, value) {
+  if (!selectedId) return;
+  const block = blocks.find(b => b.id === selectedId);
+  if (block) { block.data[key] = value; render(); }
+}
+
+function liveUpdate(key, value) {
+  if (!selectedId) return;
+  const block = blocks.find(b => b.id === selectedId);
+  if (!block) return;
+  block.data[key] = value;
+  const inner = document.querySelector(`#pb-${block.id} .block-inner`);
+  if (inner) inner.innerHTML = renderBlockHtml(block);
+}
+
+function updateSocial(idx, field, value) {
+  if (!selectedId) return;
+  const block = blocks.find(b => b.id === selectedId);
+  if (block && block.data.links) {
+    block.data.links[idx][field] = value;
+    const inner = document.querySelector(`#pb-${block.id} .block-inner`);
+    if (inner) inner.innerHTML = renderBlockHtml(block);
+  }
+}
+
+// ══════════════════════════════════════════
+//  DRAG & DROP (palette → canvas)
+// ══════════════════════════════════════════
+function paletteDragStart(e) {
+  dragSrcType = e.currentTarget.dataset.type;
+  dragSrcId   = null;
+  e.dataTransfer.effectAllowed = 'copy';
+  e.currentTarget.classList.add('dragging');
+  setTimeout(() => e.currentTarget.classList.remove('dragging'), 0);
+}
+
+function blockDragStart(e, id) {
+  dragSrcId   = id;
+  dragSrcType = null;
+  e.dataTransfer.effectAllowed = 'move';
+  e.stopPropagation();
+}
+
+function emptyDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+function emptyDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function emptyDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragSrcType) addBlock(dragSrcType);
+  dragSrcType = null; dragSrcId = null;
+}
+
+function zoneDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = dragSrcId ? 'move' : 'copy';
+  document.getElementById('drop-zone').classList.add('drag-over');
+
+  // Show nearest drop indicator
+  const indicators = document.querySelectorAll('.drop-indicator');
+  let nearest = null; let nearestDist = Infinity;
+  indicators.forEach(di => {
+    const rect = di.getBoundingClientRect();
+    const midY = rect.top + rect.height / 2;
+    const dist = Math.abs(e.clientY - midY);
+    if (dist < nearestDist) { nearestDist = dist; nearest = di; }
+  });
+  indicators.forEach(di => di.classList.remove('visible'));
+  if (nearest) { nearest.classList.add('visible'); dragOverIdx = parseInt(nearest.dataset.idx); }
+}
+
+function zoneDragLeave(e) {
+  if (!e.currentTarget.contains(e.relatedTarget)) {
+    document.getElementById('drop-zone').classList.remove('drag-over');
+    document.querySelectorAll('.drop-indicator').forEach(di => di.classList.remove('visible'));
+    dragOverIdx = null;
+  }
+}
+
+function zoneDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag-over');
+  document.querySelectorAll('.drop-indicator').forEach(di => di.classList.remove('visible'));
+
+  const idx = dragOverIdx !== null ? dragOverIdx : blocks.length;
+
+  if (dragSrcType) {
+    addBlock(dragSrcType, idx);
+  } else if (dragSrcId) {
+    const from = blocks.findIndex(b => b.id === dragSrcId);
+    if (from >= 0) {
+      const [moved] = blocks.splice(from, 1);
+      const insertAt = idx > from ? idx - 1 : idx;
+      blocks.splice(insertAt, 0, moved);
+      selectedId = dragSrcId;
+      render();
+      renderEditor();
+    }
+  }
+
+  dragSrcType = null; dragSrcId = null; dragOverIdx = null;
+}
+
+// Click outside to deselect
+document.getElementById('canvas-scroll').addEventListener('click', (e) => {
+  if (e.target.id === 'canvas-scroll' || e.target.id === 'drop-zone') {
+    selectedId = null;
+    document.querySelectorAll('.placed-block').forEach(el => el.classList.remove('selected'));
+    renderEditor();
+  }
+});
+
+// Also allow clicking block cards to add at bottom
+document.querySelectorAll('.block-card').forEach(card => {
+  card.addEventListener('click', () => addBlock(card.dataset.type));
+});
+
+// ══════════════════════════════════════════
+//  HTML EXPORT
+// ══════════════════════════════════════════
+function generateHtml() {
+  const bodyBlocks = blocks.map(b => {
+    const d = b.data;
+    switch (b.type) {
+      case 'header':
+        return `  <!-- Header -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td align="center" style="padding:40px 40px 32px">
+      <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:400;color:${d.textColor};margin:0 0 8px">${d.brandName}</h1>
+      <p style="font-family:sans-serif;font-size:16px;color:${d.textColor};margin:0 0 6px">${d.headline}</p>
+      <p style="font-family:sans-serif;font-size:13px;color:${d.textColor};opacity:0.6;margin:0">${d.subline}</p>
+    </td></tr>
+  </table>`;
+
+      case 'text':
+        return `  <!-- Text -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td style="padding:24px 40px">
+      <p style="font-family:sans-serif;font-size:${d.fontSize}px;line-height:1.8;color:${d.textColor};text-align:${d.align};margin:0">${d.content.replace(/\n/g,'<br>')}</p>
+    </td></tr>
+  </table>`;
+
+      case 'image':
+        return `  <!-- Image -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td align="center" style="padding:0 40px 24px">
+      ${d.src
+        ? `<img src="${d.src}" alt="${d.alt}" width="520" style="display:block;width:100%;max-width:520px;height:${d.height}px;object-fit:cover;border-radius:8px">`
+        : `<!-- Add image src here -->`}
+    </td></tr>
+  </table>`;
+
+      case 'cta':
+        return `  <!-- CTA Button -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td align="center" style="padding:28px 40px">
+      <a href="${d.btnUrl}" style="display:inline-block;background:${d.btnBg};color:${d.btnColor};font-family:sans-serif;font-size:15px;font-weight:700;text-decoration:none;padding:14px 36px;border-radius:${d.btnRadius}px">${d.btnText}</a>
+    </td></tr>
+  </table>`;
+
+      case 'divider':
+        return `  <!-- Divider -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td style="padding:${d.margin}px 40px">
+      <hr style="border:none;border-top:${d.thickness}px solid ${d.lineColor};margin:0">
+    </td></tr>
+  </table>`;
+
+      case 'spacer':
+        return `  <!-- Spacer -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td style="height:${d.height}px;line-height:${d.height}px">&nbsp;</td></tr>
+  </table>`;
+
+      case 'columns':
+        return `  <!-- 2 Columns -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr>
+      <td width="50%" style="padding:24px 20px 24px 40px;vertical-align:top">
+        <h3 style="font-family:Georgia,serif;font-size:18px;font-weight:400;color:${d.accentColor};margin:0 0 8px">${d.col1Title}</h3>
+        <p style="font-family:sans-serif;font-size:13px;line-height:1.7;color:${d.textColor};margin:0">${d.col1Text}</p>
+      </td>
+      <td width="50%" style="padding:24px 40px 24px 20px;vertical-align:top">
+        <h3 style="font-family:Georgia,serif;font-size:18px;font-weight:400;color:${d.accentColor};margin:0 0 8px">${d.col2Title}</h3>
+        <p style="font-family:sans-serif;font-size:13px;line-height:1.7;color:${d.textColor};margin:0">${d.col2Text}</p>
+      </td>
+    </tr>
+  </table>`;
+
+      case 'footer':
+        return `  <!-- Footer -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td align="center" style="padding:24px 40px;font-family:sans-serif;font-size:12px;color:${d.textColor}">
+      <p style="font-weight:700;margin:0 0 4px;color:${d.textColor}">${d.companyName}</p>
+      <p style="margin:0 0 8px;color:${d.textColor}">${d.address}</p>
+      <p style="margin:0">
+        <a href="${d.unsubUrl}" style="color:${d.textColor};opacity:0.6">Unsubscribe</a> &nbsp;·&nbsp;
+        <a href="${d.privacyUrl}" style="color:${d.textColor};opacity:0.6">Privacy Policy</a>
+      </p>
+    </td></tr>
+  </table>`;
+
+      case 'social':
+        return `  <!-- Social Links -->
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:${d.bgColor}">
+    <tr><td align="center" style="padding:16px 40px">
+      ${d.links.map(l => `<a href="${l.url}" style="display:inline-block;width:36px;height:36px;line-height:36px;border-radius:50%;background:${l.color};color:#fff;font-family:sans-serif;font-size:13px;font-weight:700;text-decoration:none;margin:0 4px;text-align:center">${l.label}</a>`).join('\n      ')}
+    </td></tr>
+  </table>`;
+
+      default: return '';
+    }
+  }).join('\n\n');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Email</title>
+</head>
+<body style="margin:0;padding:0;background:#f0ece4;font-family:sans-serif">
+<center>
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;margin:0 auto;background:#ffffff">
+  <tr><td>
+
+${bodyBlocks}
+
+  </td></tr>
+</table>
+</center>
+</body>
+</html>`;
+}
+
+// ══════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tab-builder').classList.toggle('active', tab === 'builder');
+  document.getElementById('tab-preview').classList.toggle('active', tab === 'preview');
+  document.getElementById('tab-code').classList.toggle('active', tab === 'code');
+
+  document.getElementById('builder-view').style.display = tab === 'builder' ? 'flex' : 'none';
+  document.getElementById('preview-panel').classList.toggle('active', tab === 'preview');
+  document.getElementById('code-panel').classList.toggle('active', tab === 'code');
+
+  if (tab === 'preview') {
+    const html = generateHtml();
+    const frame = document.getElementById('preview-frame');
+    frame.srcdoc = html;
+    // Auto-resize iframe
+    frame.onload = () => {
+      try { frame.style.height = frame.contentDocument.body.scrollHeight + 'px'; } catch(e) {}
+    };
+  }
+
+  if (tab === 'code') {
+    document.getElementById('code-output').textContent = generateHtml();
+  }
+}
+
+// ══════════════════════════════════════════
+//  ACTIONS
+// ══════════════════════════════════════════
+function copyHtml() {
+  navigator.clipboard.writeText(generateHtml()).then(() => showToast('📋 HTML copied to clipboard!'));
+}
+
+function downloadHtml() {
+  const blob = new Blob([generateHtml()], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'email-template.html';
+  a.click();
+  showToast('⬇ Downloaded email-template.html');
+}
+
+function clearCanvas() {
+  if (blocks.length && !confirm('Clear all blocks?')) return;
+  blocks = []; selectedId = null;
+  render(); renderEditor();
+}
+
+function loadSample() {
+  blocks = [];
+  ['header','image','text','columns','divider','cta','social','footer'].forEach(t => {
+    const b = { id: makeId(), type: t, data: JSON.parse(JSON.stringify(DEFAULTS[t])) };
+    // Custom sample data
+    if (t === 'header') {
+      b.data.brandName = '✦ Luminary';
+      b.data.headline = 'Your monthly design digest';
+      b.data.subline = 'Issue #12 — June 2025';
+    }
+    if (t === 'text') {
+      b.data.content = "Hi there,\n\nWelcome to this month's edition. We've curated the best design resources, tools, and inspiration to fuel your creative work.\n\nScroll down to explore what's new this month.";
+    }
+    if (t === 'cta') {
+      b.data.btnText = 'Read the Full Issue →';
+      b.data.btnUrl = 'https://example.com';
+    }
+    if (t === 'image') {
+      b.data.src = 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=220&fit=crop';
+      b.data.height = 220;
+    }
+    blocks.push(b);
+  });
+  selectedId = null;
+  render(); renderEditor();
+  showToast('📄 Sample template loaded!');
+}
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+let toastTimer;
+function showToast(msg) {
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// INIT
+render();
+renderEditor();
+</script>
+</body>
+</html>
